@@ -697,4 +697,13 @@
       profile="imio.smartweb.policy:default"
       />
 
+  <genericsetup:upgradeStep
+      title="Check the Omnia MCP server in the assistant settings"
+      description="The assistant may use the tools of the omnia MCP server"
+      source="1047"
+      destination="1048"
+      handler=".upgrades.check_omnia_mcp_server"
+      profile="imio.smartweb.policy:default"
+      />
+
 </configure>

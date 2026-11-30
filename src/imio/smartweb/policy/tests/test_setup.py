@@ -13,6 +13,9 @@ import unittest
 ASSISTANT_ENABLED = (
     "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings.enabled"
 )
+ASSISTANT_MCP_SERVERS = (
+    "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings.mcp_servers"
+)
 
 
 class TestSetup(unittest.TestCase):
@@ -66,6 +69,42 @@ class TestSetup(unittest.TestCase):
         api.portal.set_registry_record(ASSISTANT_ENABLED, True)
         install_omnia_assistant(portal_setup)
         self.assertTrue(api.portal.get_registry_record(ASSISTANT_ENABLED))
+
+    def test_upgrade_checks_the_omnia_mcp_server(self):
+        from imio.smartweb.policy.upgrades.upgrades import check_omnia_mcp_server
+        from imio.smartweb.policy.upgrades.upgrades import install_omnia_assistant
+
+        portal_setup = api.portal.get_tool("portal_setup")
+        install_omnia_assistant(portal_setup)
+        self.assertEqual(api.portal.get_registry_record(ASSISTANT_MCP_SERVERS), [])
+        check_omnia_mcp_server(portal_setup)
+        self.assertEqual(
+            api.portal.get_registry_record(ASSISTANT_MCP_SERVERS), ["omnia"]
+        )
+        # Run again: omnia is not added twice
+        check_omnia_mcp_server(portal_setup)
+        self.assertEqual(
+            api.portal.get_registry_record(ASSISTANT_MCP_SERVERS), ["omnia"]
+        )
+
+    def test_upgrade_skips_a_site_without_the_assistant(self):
+        from imio.smartweb.policy.upgrades.upgrades import check_omnia_mcp_server
+
+        check_omnia_mcp_server(api.portal.get_tool("portal_setup"))
+
+    def test_new_sites_get_the_omnia_mcp_server_checked(self):
+        from imio.smartweb.policy.upgrades.upgrades import install_omnia_assistant
+
+        portal_setup = api.portal.get_tool("portal_setup")
+        install_omnia_assistant(portal_setup)
+        portal_setup.runImportStepFromProfile(
+            "profile-imio.smartweb.policy:default",
+            "plone.app.registry",
+            run_dependencies=False,
+        )
+        self.assertEqual(
+            api.portal.get_registry_record(ASSISTANT_MCP_SERVERS), ["omnia"]
+        )
 
 
 class TestUninstall(unittest.TestCase):

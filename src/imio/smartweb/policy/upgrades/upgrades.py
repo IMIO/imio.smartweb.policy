@@ -4,7 +4,9 @@ from imio.smartweb.policy.utils import add_iam_folder
 from imio.smartweb.policy.utils import get_ts_api_base_url
 from plone import api
 from plone.app.workflow.remap import remap_workflow
+from plone.registry.interfaces import IRegistry
 from Products.CMFPlone.utils import get_installer
+from zope.component import getUtility
 import logging
 
 logger = logging.getLogger("imio.smartweb.policy")
@@ -104,6 +106,21 @@ def install_omnia_assistant(context):
     installer = get_installer(context)
     if not installer.is_product_installed("imio.omnia.assistant"):
         installer.install_product("imio.omnia.assistant")
+
+
+OMNIA_MCP_SERVERS_RECORD = (
+    "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings.mcp_servers"
+)
+
+
+def check_omnia_mcp_server(context):
+    registry = getUtility(IRegistry)
+    if OMNIA_MCP_SERVERS_RECORD not in registry.records:
+        # Assistant uninstalled on this site: nothing to check.
+        return
+    servers = registry[OMNIA_MCP_SERVERS_RECORD] or []
+    if "omnia" not in servers:
+        registry[OMNIA_MCP_SERVERS_RECORD] = [*servers, "omnia"]
 
 
 def forget_imio_prometheus(context):

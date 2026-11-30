@@ -5,7 +5,10 @@ Changelog
 2.0.3 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Check the ``omnia`` MCP server in the assistant settings, on new sites
+  (registry) and on existing ones (upgrade step 1048): the assistant may use
+  its tools once an MCP servers URL is set.
+  [thomlamb]
 
 
 2.0.2 (2026-11-27)

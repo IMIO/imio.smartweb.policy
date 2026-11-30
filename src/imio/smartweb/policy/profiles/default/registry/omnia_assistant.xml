@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<registry>
+
+  <!-- Omnia MCP server checked: the assistant may use its tools.
+       purge="false" keeps the servers a site checked itself. -->
+  <record name="imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings.mcp_servers">
+    <value purge="false">
+      <element>omnia</element>
+    </value>
+  </record>
+
+</registry>
